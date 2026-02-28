@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>البنك الحديث | لوحة التحكم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">
+        <div class="toast-icon">
+            <i class="fas fa-check-circle" id="toast-icon"></i>
+        </div>
+        <div class="toast-content">
+            <h4 id="toast-title">نجاح</h4>
+            <p id="toast-message">تمت العملية بنجاح</p>
+        </div>
+        <button class="toast-close" onclick="closeToast()">&times;</button>
+    </div>
+
+    <div class="dashboard-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <h2>البنك الحديث</h2>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" onclick="switchTab('dashboard-tab', this)"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="#" class="nav-item" onclick="switchTab('create-account-tab', this)"><i class="fas fa-user-plus"></i> إنشاء حساب</a>
+                <a href="#" class="nav-item" onclick="switchTab('transactions-tab', this)"><i class="fas fa-money-bill-transfer"></i> العمليات البنكية</a>
+                <a href="#" class="nav-item" onclick="switchTab('all-accounts-tab', this)"><i class="fas fa-users"></i> جميع الحسابات</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <header class="topbar">
+                <div class="welcome-text">
+                    <h1>مرحباً بك في لوحة تحكم البنك 👋</h1>
+                    <p>إدارة الحسابات والعمليات المصرفية بسهولة وأمان</p>
+                </div>
+            </header>
+
+            <!-- TAB: Dashboard Home -->
+            <section id="dashboard-tab" class="tab-content active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-users"></i></div>
+                        <div class="stat-info">
+                            <h3>إجمالي الحسابات</h3>
+                            <h2 id="total-accounts-count">0</h2>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fas fa-wallet"></i></div>
+                        <div class="stat-info">
+                            <h3>إجمالي الأرصدة</h3>
+                            <h2 id="total-balance-count">0 <span>ج.م</span></h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-accounts mt-4">
+                    <h3>أحدث الحسابات المضافة</h3>
+                    <div class="accounts-grid" id="recent-accounts-grid">
+                        <!-- Rendered via JS -->
+                        <div class="empty-state">لا يوجد حسابات حالياً</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB: Create Account -->
+            <section id="create-account-tab" class="tab-content">
+                <div class="form-card">
+                    <div class="card-header">
+                        <h2><i class="fas fa-user-plus"></i> إنشاء حساب جديد</h2>
+                    </div>
+                    <form id="create-account-form" onsubmit="handleCreateAccount(event)">
+                        <div class="form-group">
+                            <label for="acc-name">اسم العميل</label>
+                            <input type="text" id="acc-name" placeholder="أدخل اسم العميل بالكامل" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="acc-balance">الرصيد الابتدائي</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-money-bill"></i>
+                                <input type="number" id="acc-balance" min="0" step="0.01" placeholder="0.00" onkeypress="preventInvalidNumChars(event)" required>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="acc-phone">رقم الهاتف</label>
+                            <div class="input-with-icon">
+                                <i class="fas fa-phone"></i>
+                                <input type="text" id="acc-phone" placeholder="01XXXXXXXXX" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary" id="btn-create-account">
+                            <span>إنشاء حساب</span>
+                            <i class="fas fa-plus-circle"></i>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB: Transactions -->
+            <section id="transactions-tab" class="tab-content">
+                <div class="transactions-container">
+                    
+                    <!-- Deposit & Withdraw -->
+                    <div class="form-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-money-bill-wave"></i> إيداع / سحب</h2>
+                        </div>
+                        <form id="deposit-withdraw-form" onsubmit="handleDepositWithdraw(event)">
+                            <div class="form-group">
+                                <label for="dw-acc-num">رقم الحساب</label>
+                                <input type="text" id="dw-acc-num" placeholder="أدخل رقم الحساب المكون من 8 أرقام" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="dw-amount">المبلغ</label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-coins"></i>
+                                    <input type="number" id="dw-amount" min="1" step="0.01" placeholder="0.00" onkeypress="preventInvalidNumChars(event)" required>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-success" onclick="submitDepositWithdraw('deposit')">إيداع <i class="fas fa-arrow-up"></i></button>
+                                <button type="button" class="btn btn-danger" onclick="submitDepositWithdraw('withdraw')">سحب <i class="fas fa-arrow-down"></i></button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Transfer -->
+                    <div class="form-card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-exchange-alt"></i> تحويل بين حسابين</h2>
+                        </div>
+                        <form id="transfer-form" onsubmit="handleTransfer(event)">
+                            <div class="form-group">
+                                <label for="tf-from-acc">من حساب (رقم الحساب)</label>
+                                <input type="text" id="tf-from-acc" placeholder="رقم حساب المرسل" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tf-to-acc">إلى حساب (رقم الحساب)</label>
+                                <input type="text" id="tf-to-acc" placeholder="رقم حساب المستلم" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="tf-amount">مبلغ التحويل</label>
+                                <div class="input-with-icon">
+                                    <i class="fas fa-coins"></i>
+                                    <input type="number" id="tf-amount" min="1" step="0.01" placeholder="0.00" onkeypress="preventInvalidNumChars(event)" required>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                إتمام التحويل <i class="fas fa-paper-plane"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- TAB: All Accounts -->
+            <section id="all-accounts-tab" class="tab-content">
+                <div class="card-header d-flex justify-content-between">
+                    <h2><i class="fas fa-list"></i> قائمة جميع الحسابات</h2>
+                    <button class="btn btn-secondary btn-sm" onclick="fetchAccounts()"><i class="fas fa-sync-alt"></i> تحديث</button>
+                </div>
+                
+                <div class="accounts-grid" id="all-accounts-grid">
+                    <!-- Rendered via JS -->
+                    <div class="empty-state">جاري التحميل...</div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Script -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
